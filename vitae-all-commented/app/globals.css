@@ -1,0 +1,572 @@
+/*
+ * ─────────────────────────────────────────────────────────────
+ * FILE: app/globals.css
+ * ─────────────────────────────────────────────────────────────
+ * This is the ONE CSS file that applies to the ENTIRE app.
+ * Think of it like the "house rules" — every page and every
+ * component follows what's written here.
+ *
+ * It does three main jobs:
+ *   1. Define the color palette and sizes (like a paint swatch book)
+ *   2. Set default styles for HTML elements (text, headings, body)
+ *   3. Define reusable "classes" — named styles you can apply
+ *      to any element by writing className="card" or className="btn-primary"
+ * ─────────────────────────────────────────────────────────────
+ */
+
+/* ── SECTION 1: Import Tailwind ───────────────────────────────
+ * This one line loads the entire Tailwind CSS library.
+ * Tailwind gives us hundreds of utility classes like
+ * "flex", "text-sm", "mt-4", "rounded" etc.
+ * Without this line, none of those Tailwind classes would work.
+ */
+@import "tailwindcss";
+
+/* ── SECTION 2: CSS Variables (the color palette) ────────────
+ * ":root" means "apply to the entire document".
+ * "CSS variables" (--name: value) are like named constants.
+ * Instead of writing the same hex color (#9b4522) everywhere,
+ * we give it a name (--accent) and use that name everywhere.
+ *
+ * Why is this great?
+ * If you want to change the accent color across the whole site,
+ * you only change it in ONE place here, and it updates everywhere.
+ */
+:root {
+  /* Colors -------------------------------------------------- */
+
+  /* --paper: the off-white background color of the whole site.
+     Like the color of aged paper — warm, not bright white. */
+  --paper: #faf8f5;
+
+  /* --paper-dark: a slightly darker version for things like
+     card backgrounds, to create subtle visual depth. */
+  --paper-dark: #f5f2ed;
+
+  /* --ink: the main text color. Very dark brown-black,
+     like real ink on paper. Used for headings and body text. */
+  --ink: #1a1614;
+
+  /* --ink-fade: a lighter version of ink, used for secondary
+     text like dates, subtitles, and less important information. */
+  --ink-fade: #5a5654;
+
+  /* --ink-light: even lighter, used for placeholder text,
+     disabled states, and very subtle labels. */
+  --ink-light: #8a8684;
+
+  /* --accent: the main brand color — a warm rust/terracotta brown.
+     Used for buttons, links, active states, and highlights. */
+  --accent: #9b4522;
+
+  /* --accent-hover: a slightly darker version of accent,
+     used when the user hovers over a button (so it "presses in"). */
+  --accent-hover: #7d3619;
+
+  /* --grid: a very light beige, used for borders, dividers,
+     and the grid lines in the background of the landing page. */
+  --grid: #e8e4de;
+
+  /* Border radii -------------------------------------------- */
+
+  /* --radius-sharp: 0 means perfectly square corners (no rounding).
+     Used for things that should look crisp and editorial. */
+  --radius-sharp: 0;
+
+  /* --radius-soft: 8px means slightly rounded corners.
+     Used for buttons and cards to feel friendly, not harsh. */
+  --radius-soft: 8px;
+}
+
+/* ── SECTION 3: Hide scrollbars ──────────────────────────────
+ * These rules hide the browser's scrollbar while keeping
+ * the page scrollable. It makes the design look cleaner.
+ *
+ * "::-webkit-scrollbar" targets Chrome/Safari scrollbars.
+ * "-ms-overflow-style: none" targets Internet Explorer.
+ * "scrollbar-width: none" targets Firefox.
+ */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Hide scrollbar in Chrome/Safari */
+}
+
+html,
+body {
+  -ms-overflow-style: none;  /* Hide scrollbar in IE */
+  scrollbar-width: none;     /* Hide scrollbar in Firefox */
+  overflow-y: scroll;        /* But still allow scrolling! */
+}
+
+/* ── SECTION 4: Body defaults ────────────────────────────────
+ * These are the default styles for the entire page.
+ * Every element inherits these unless overridden.
+ */
+body {
+  /* Define which fonts to use.
+     --font-crimson-pro is a serif font (like Times New Roman but nicer).
+     --font-inter is a clean modern sans-serif (no feet on letters).
+     These variables are injected by Next.js from Google Fonts. */
+  --font-serif: var(--font-crimson-pro, Georgia, serif);
+  --font-sans: var(--font-inter, -apple-system, sans-serif);
+
+  background: var(--paper);      /* Use our warm off-white background */
+  color: var(--ink);             /* Use our near-black ink color for text */
+  font-family: var(--font-sans); /* Default font is the clean sans-serif */
+}
+
+/* ── SECTION 5: Heading styles ───────────────────────────────
+ * h1 through h6 are HTML heading tags.
+ * h1 is the biggest (page title), h6 is the smallest.
+ *
+ * We use the serif font for headings to give an editorial,
+ * newspaper-like feel — contrasting with the sans-serif body text.
+ */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif); /* All headings use the serif font */
+}
+
+/* Individual heading sizes — each smaller than the one above */
+h1 { font-size: 3rem;    font-weight: 600; } /* Huge — page titles */
+h2 { font-size: 2.25rem; font-weight: 600; } /* Section titles */
+h3 { font-size: 1.5rem;  font-weight: 600; } /* Sub-section titles */
+h4 { font-size: 1.25rem; font-weight: 600; } /* Card titles */
+h5 { font-size: 1.125rem;font-weight: 600; } /* Small labels */
+h6 { font-size: 1rem;    font-weight: 600; } /* Tiny labels */
+
+/* ── SECTION 6: Header bar styles ────────────────────────────
+ * The <header> element is the top navigation bar.
+ * Defined in app/layout.tsx and appears on every page.
+ */
+header {
+  background-color: var(--paper); /* Same warm off-white as the page */
+  border-color: var(--grid);      /* A subtle bottom border line */
+}
+
+/* The "Vitae" logo text in the top-left corner */
+.logo {
+  font-family: var(--font-serif); /* Serif font for the brand name */
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;        /* Slightly tight letter spacing */
+  color: var(--ink);
+  transition: opacity 200ms;      /* Smooth fade on hover (200ms = fast) */
+  cursor: pointer;                /* Shows a hand cursor on hover */
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(-3.5px);  /* Nudge up slightly to align with header */
+}
+
+.logo:hover {
+  opacity: 0.8; /* Dims slightly when hovered — visual feedback */
+}
+
+/* ── SECTION 7: Landing page grid background ─────────────────
+ * .page-container wraps the landing page (app/page.tsx).
+ * It creates the editorial graph-paper grid background effect
+ * using CSS gradients layered on top of each other.
+ */
+.page-container {
+  min-height: 100vh; /* Always at least the full screen height */
+
+  /* This "background" stacks THREE layers on top of each other:
+     Layer 1: Vertical lines every 40px (the grid columns)
+     Layer 2: Horizontal lines every 40px (the grid rows)
+     Layer 3: The paper background color
+     Together they create the graph-paper effect. */
+  background:
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),   /* vertical lines */
+    linear-gradient(180deg, var(--grid) 1px, transparent 1px),  /* horizontal lines */
+    var(--paper);                                                 /* background color */
+
+  /* Each layer gets a size — the grid squares are 40x40px */
+  background-size:
+    40px 40px,   /* size for the vertical lines layer */
+    40px 40px,   /* size for the horizontal lines layer */
+    100% 100%;   /* background color fills the whole area */
+
+  background-position:
+    -1px -1px,   /* shift the grid slightly so lines start at the edge */
+    -1px -1px,
+    0 0;
+}
+
+/* Centers the content on the landing page with generous padding */
+.hero-section {
+  display: flex;
+  justify-content: center; /* Center horizontally */
+  padding: 8rem 2rem 6rem; /* Top: 8rem, sides: 2rem, bottom: 6rem */
+}
+
+/* The giant "Vitae" text on the landing page */
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: 8rem;          /* Huge — about 128px tall */
+  font-weight: 400;         /* Regular weight, not bold — more elegant */
+  letter-spacing: -0.04em;  /* Tighter letter spacing for big text */
+  color: var(--ink);
+  margin-bottom: 2rem;
+  line-height: 0.95;        /* Slightly compressed — big text needs this */
+}
+
+/* "Resume Version Control" tagline below the big title */
+.hero-subtitle {
+  font-family: var(--font-sans);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--accent);         /* Uses our rust/orange brand color */
+  text-transform: uppercase;    /* All caps for impact */
+  letter-spacing: 0.15em;       /* Spread out the letters — common for uppercase */
+  margin-bottom: 3rem;
+}
+
+/* The descriptive paragraph below the subtitle */
+.hero-description {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  color: var(--ink-fade);  /* Lighter color — less prominent than headings */
+  line-height: 1.6;        /* Comfortable reading spacing */
+  max-width: 600px;        /* Don't let lines get too long */
+  margin-bottom: 3rem;
+}
+
+/* ── SECTION 8: Buttons ──────────────────────────────────────
+ * We have three main button styles:
+ *   .btn-primary   — the main action (orange/accent colored)
+ *   .btn-secondary — a secondary action (dark/ink colored)
+ *   .btn-nav       — a subtle navigation button (transparent until hover)
+ *
+ * All buttons share a similar structure: padding, font, border,
+ * transition for smooth hover effects, and cursor: pointer
+ * (so the mouse shows a hand when hovering).
+ */
+
+/* PRIMARY BUTTON — the main call-to-action
+   Example: "Save Resume", "Get Started"
+   Orange background, white text */
+.btn-primary {
+  font-family: var(--font-sans);
+  padding: 0.75rem 2rem;
+  background: var(--accent);      /* Orange/rust background */
+  color: var(--paper);            /* White/cream text */
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;      /* ALL CAPS text */
+  letter-spacing: 0.1em;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-soft) !important; /* 8px rounded corners */
+  transition: all 200ms;          /* Smooth change on hover */
+  cursor: pointer;
+}
+
+/* On hover: flip it — transparent background, orange text */
+.btn-primary:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+/* When disabled (can't be clicked): dim it and show a "no" cursor */
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Even when disabled, don't let the hover effect work */
+.btn-primary:disabled:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* SECONDARY BUTTON — second most important action
+   Example: "Cancel", "Sign In"
+   Dark/ink background, white text */
+.btn-secondary {
+  font-family: var(--font-sans);
+  padding: 0.75rem 2rem;
+  background: var(--ink);      /* Very dark background */
+  color: var(--paper);         /* White text */
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-soft) !important;
+  transition: all 200ms;
+  cursor: pointer;
+}
+
+/* On hover: transparent background, dark text */
+.btn-secondary:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* NAV BUTTON — very subtle, for navigation links
+   Example: "Home", "Resume Builder" in the header
+   Invisible background until hovered */
+.btn-nav {
+  font-family: var(--font-sans);
+  padding: 0.5rem 1rem;       /* Smaller padding than main buttons */
+  background: transparent;    /* Invisible by default */
+  color: var(--ink-fade);     /* Dimmed text by default */
+  font-weight: 500;
+  font-size: 0.9rem;
+  border: none;               /* No border */
+  border-radius: var(--radius-soft) !important;
+  transition: all 200ms;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+/* On hover: show a subtle background and darker text */
+.btn-nav:hover {
+  background: var(--paper-dark);
+  color: var(--ink);
+}
+
+/* ── SECTION 9: Cards ────────────────────────────────────────
+ * Cards are the main UI containers throughout the app.
+ * A "card" is any box that displays a piece of information —
+ * a work experience, a version, a resume section, etc.
+ *
+ * There are many card-related classes here that work together.
+ */
+
+/* BASE CARD — the container box itself */
+.card {
+  padding: 1.5rem;
+  background: var(--paper-dark);  /* Slightly off-white background */
+  border: 1px solid var(--grid);  /* Subtle beige border */
+  border-radius: var(--radius-soft); /* Gently rounded corners */
+  box-shadow: 0 1px 0 var(--grid);   /* Very subtle bottom shadow */
+  transition: border-color 200ms;    /* Smooth border change on hover */
+}
+
+/* On hover: the border turns orange/accent — tells the user it's interactive */
+.card:hover {
+  border-color: var(--accent);
+}
+
+/* Headings inside cards use the serif font */
+.card h1, .card h2, .card h3,
+.card h4, .card h5, .card h6 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+}
+
+/* The main title of a card — e.g., "Software Engineer at Google" */
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The subtitle/secondary line — e.g., company name */
+.card-subtitle {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Body text inside a card — e.g., bullet points, descriptions */
+.card-text {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;  /* Slightly smaller than normal */
+  color: var(--ink-fade); /* Dimmer color — less prominent */
+  line-height: 1.6;
+}
+
+/* A link inside a card — shown in orange/accent */
+.card-link {
+  color: var(--accent);
+  text-decoration: none; /* Remove the default blue underline */
+  transition: opacity 200ms;
+}
+
+.card-link:hover {
+  opacity: 0.8; /* Dim slightly on hover */
+}
+
+/* A small pill/tag inside a card — e.g., skill tags like "React", "Python" */
+.card-token {
+  padding: 0.25rem 0.75rem;
+  background: white;
+  border: 1px solid var(--grid);
+  border-radius: var(--radius-soft);
+  color: var(--ink-fade);
+  font-size: 0.75rem; /* Very small text */
+  font-family: var(--font-sans);
+}
+
+/* CARD ACTION BUTTONS — small buttons that appear inside cards */
+
+/* "Edit" button — orange outline, turns orange-filled on hover */
+.card-action-edit {
+  padding: 0.5rem 1rem;
+  background: var(--paper-dark);
+  border: 1px solid var(--accent);    /* Orange border */
+  border-radius: var(--radius-soft);
+  color: var(--accent);               /* Orange text */
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all 200ms;
+  cursor: pointer;
+}
+
+.card-action-edit:hover {
+  background: var(--accent); /* Fill with orange on hover */
+  color: var(--paper);       /* White text on hover */
+}
+
+/* "Delete" button — gray outline, turns gray-filled on hover.
+   Uses lighter, less alarming gray (not red) — intentional design choice
+   to avoid being scary, since deletes can be restored. */
+.card-action-delete {
+  padding: 0.5rem 1rem;
+  background: var(--paper-dark);
+  border: 1px solid var(--ink-light); /* Gray border */
+  border-radius: var(--radius-soft);
+  color: var(--ink-light);            /* Gray text */
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all 200ms;
+  cursor: pointer;
+}
+
+.card-action-delete:hover {
+  background: var(--ink-light); /* Fill with gray on hover */
+  color: var(--paper);          /* White text on hover */
+}
+
+/* "Confirm delete" button — the filled/inverted state of delete.
+   Used when you need the user to confirm a destructive action. */
+.card-action-delete-negative {
+  padding: 0.5rem 1rem;
+  background: var(--ink-light);  /* Already filled with gray */
+  border: 1px solid var(--ink-light);
+  border-radius: var(--radius-soft);
+  color: var(--paper);           /* White text */
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  transition: all 200ms;
+  cursor: pointer;
+}
+
+.card-action-delete-negative:hover {
+  background: var(--paper-light);
+  color: var(--ink-light);
+}
+
+/* ── SECTION 10: Tab buttons ─────────────────────────────────
+ * Tab buttons are used for toggle options — like
+ * "List View" / "Tree View" on the versions page.
+ * Two states: default (inactive) and active.
+ */
+
+/* Default tab — white background, gray border */
+.tab-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  border: 1px solid var(--grid);
+  border-radius: var(--radius-soft);
+  background: white;
+  color: var(--ink);
+  transition: all 200ms;
+  cursor: pointer;
+}
+
+.tab-button:hover {
+  border-color: var(--accent); /* Orange border on hover */
+}
+
+/* Active tab — filled with orange, shows which view is selected */
+.tab-button-active {
+  background: var(--accent);    /* Orange background */
+  color: var(--paper);          /* White text */
+  border-color: var(--accent);
+}
+
+.tab-button-active:hover {
+  background: var(--accent-hover); /* Darker orange on hover */
+  border-color: var(--accent-hover);
+}
+
+/* ── SECTION 11: Modal overlay and modal box ─────────────────
+ * Modals are popup dialogs that appear on top of the page.
+ * Examples: SaveResumeModal, DeleteItemModal, RestoreConfirmModal.
+ *
+ * There are two parts:
+ *   1. .modal-overlay — the dark blurred background behind the popup
+ *   2. .modal — the actual white box containing the popup content
+ */
+
+/* The dark background that covers the whole screen when a modal is open.
+   position: fixed means it stays in place even when you scroll.
+   z-index: 9999 means it appears on top of everything else. */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 22, 20, 0.75);    /* Semi-transparent dark overlay */
+  backdrop-filter: blur(6px);            /* Blur the page behind it */
+  -webkit-backdrop-filter: blur(6px);    /* Same for Safari */
+  display: flex;
+  align-items: center;                   /* Center the modal vertically */
+  justify-content: center;              /* Center the modal horizontally */
+  z-index: 9999;                         /* On top of everything */
+  animation: fadeIn 200ms ease-out;      /* Fade in smoothly when it appears */
+}
+
+/* The actual popup box — white, centered, with a shadow */
+.modal {
+  background: white;
+  border: 1px solid var(--grid);
+  border-radius: var(--radius-soft);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  max-width: 500px;   /* Don't get too wide */
+  width: 90%;         /* On small screens, take 90% of the width */
+  padding: 2rem;
+  animation: slideUp 200ms ease-out; /* Slide up smoothly when it appears */
+}
+
+/* ── SECTION 12: Animations ──────────────────────────────────
+ * @keyframes defines named animations that can be applied to elements.
+ *
+ * fadeIn: goes from invisible (opacity 0) to visible (opacity 1)
+ * slideUp: goes from shifted 20px down + invisible to normal position
+ *
+ * These are used by .modal-overlay and .modal above.
+ */
+
+/* Used by .modal-overlay — fades in from nothing */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Used by .modal — fades in AND slides up slightly for a polished feel */
+@keyframes slideUp {
+  from {
+    transform: translateY(20px); /* Start 20px lower */
+    opacity: 0;                  /* Start invisible */
+  }
+  to {
+    transform: translateY(0);    /* End at normal position */
+    opacity: 1;                  /* End fully visible */
+  }
+}

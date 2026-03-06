@@ -1,0 +1,235 @@
+// ─────────────────────────────────────────────────────────────
+// FILE: app/versions/versions-client.tsx
+// SPRINT 3 — Git-Tree Version History
+//
+// GOAL: Add a tree view toggle so users can switch between the
+// original list view and the new VersionTree graph view per resume group.
+//
+// HOW: showTreeGroups is a Set of group IDs that are currently in tree mode.
+// toggleTreeGroup adds or removes an ID from that set.
+// For each group, we check: is this group's ID in showTreeGroups?
+//   Yes → render <VersionTree />
+//   No → render the original <VersionCard /> list
+// ─────────────────────────────────────────────────────────────
+
+"use client"
+
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { PageHeader } from "@/lib/components/PageHeader"
+import { Spinner } from "@/lib/components/Spinner"
+import { VersionCard } from "@/lib/versions/VersionCard"
+import { RestoreConfirmModal } from "@/lib/versions/RestoreConfirmModal"
+import toast from "react-hot-toast"
+import { ChevronRight, ChevronDown, GitBranch } from "lucide-react"
+import type { Version, VersionGroup } from "@/lib/types"
+import { fetchVersion } from "@/lib/versions/api"
+import { useVersion } from "@/lib/versions/useVersion"
+import { VersionTree } from "@/lib/versions/VersionTree"  // ← SPRINT 3: new import
+
+interface VersionsClientProps {
+  userName: string
+  userId: string
+}
+
+export default function VersionsClient({ userName }: VersionsClientProps) {
+  // useVersion manages loading, deleting, restoring, and group expand/collapse state
+  const {
+    groups, setGroups,
+    loading, setLoading,
+    deleting, setDeleting,
+    restoring, setRestoring,
+    confirmRestore, setConfirmRestore,
+    expandedGroups, setExpandedGroups,
+    fetchVersions,
+    toggleGroup,
+    handleDelete,
+    handleRestoreClick,
+    handleRestoreConfirm,
+    // ── SPRINT 3 GOAL: Tree view state from useVersion ─────────
+    // showTreeGroups = Set of group IDs currently in tree mode
+    // toggleTreeGroup = adds/removes an ID from that set
+    showTreeGroups,
+    toggleTreeGroup,
+  } = useVersion()
+
+  // Load versions on first render
+  useEffect(() => {
+    fetchVersions()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="page-container">
+        <div className="page-bg-gradient"></div>
+        <div className="relative z-10 pt-32 pb-16 px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
+              <Spinner size={40} />
+              <p style={{ color: "var(--ink-light)" }}>Loading your saved resumes...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="page-container">
+      <div className="page-bg-gradient"></div>
+      <div className="page-accent-light"></div>
+
+      <div className="relative z-10 pt-32 pb-16 px-4">
+        <div className="max-w-4xl mx-auto space-y-6">
+
+          {/* Page header */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
+            <PageHeader
+              title="Version History"
+              subtitle="Manage your saved resume versions"
+              actions={
+                <Link href="/resume">
+                  <button className="btn-primary rounded-lg flex items-center gap-2">
+                    Resume Builder
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </Link>
+              }
+            />
+          </div>
+
+          {/* Empty state — shown when user has no saved versions */}
+          {groups.length === 0 ? (
+            <div className="bg-white rounded-2xl border p-12 text-center shadow-sm" style={{ borderColor: "var(--grid)" }}>
+              <p style={{ color: "var(--ink-fade)", fontSize: "1.125rem", marginBottom: "1rem" }}>
+                No saved resumes yet. Create one from the Resume Builder!
+              </p>
+              <Link href="/resume">
+                <button className="btn-primary">Go to Resume Builder</button>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 max-w-2xl mx-auto">
+              {groups.map((group) => (
+                <div
+                  key={group.resume_group_id}
+                  className="bg-white rounded-2xl border shadow-sm overflow-hidden"
+                  style={{ borderColor: "var(--grid)" }}
+                >
+                  {/* ── Group header row ── */}
+                  {/* Left side: collapse/expand chevron + group name + version count */}
+                  {/* Right side: the tree toggle button */}
+                  <div className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors">
+                    <button
+                      onClick={() => toggleGroup(group.resume_group_id)}
+                      className="flex-1 flex items-center gap-3 text-left p-2"
+                    >
+                      {/* Chevron rotates to indicate expanded/collapsed state */}
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          expandedGroups.has(group.resume_group_id) ? "" : "-rotate-90"
+                        }`}
+                        style={{ color: "var(--ink-fade)" }}
+                      />
+                      <div>
+                        <h2 className="text-lg font-semibold" style={{ color: "var(--ink)", fontFamily: "var(--font-serif)" }}>
+                          {group.group_name}
+                        </h2>
+                        <p className="text-sm" style={{ color: "var(--ink-fade)" }}>
+                          {group.versions.length} version{group.versions.length !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    </button>
+
+                    {/* ── SPRINT 3 GOAL: Tree/List toggle button ────────────
+                        The GitBranch icon indicates tree mode.
+                        Active state (tree showing) = indigo background + accent color.
+                        Also auto-expands the group when tree view is activated. */}
+                    <div className="px-3">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleTreeGroup(group.resume_group_id)
+                          // Auto-expand the group if it's collapsed when switching to tree
+                          if (!showTreeGroups.has(group.resume_group_id) && !expandedGroups.has(group.resume_group_id)) {
+                            toggleGroup(group.resume_group_id)
+                          }
+                        }}
+                        className={`p-2 rounded-md transition-colors ${
+                          showTreeGroups.has(group.resume_group_id)
+                            ? 'bg-indigo-50 hover:bg-indigo-100'
+                            : 'hover:bg-gray-100'
+                        }`}
+                        title={showTreeGroups.has(group.resume_group_id) ? "Hide Tree View" : "Show Tree View"}
+                      >
+                        <GitBranch
+                          className="h-5 w-5"
+                          style={{ color: showTreeGroups.has(group.resume_group_id) ? "var(--accent)" : "var(--ink-fade)" }}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ── SPRINT 3 GOAL: Conditional render — tree OR list ────
+                      If this group's ID is in showTreeGroups → show VersionTree.
+                      Otherwise → show the original flat VersionCard list. */}
+                  {showTreeGroups.has(group.resume_group_id) ? (
+                    // Tree view — the Sprint 3 deliverable
+                    <div className="p-5 border-t" style={{ borderColor: 'var(--grid)' }}>
+                      <VersionTree
+                        versions={group.versions}
+                        onDelete={handleDelete}
+                        onRestore={handleRestoreClick}
+                        deleting={deleting}
+                        restoring={restoring}
+                      />
+                    </div>
+                  ) : (
+                    // Original list view — shown by default and when tree is toggled off
+                    expandedGroups.has(group.resume_group_id) && (
+                      <div className="flex flex-col gap-2 px-5 pb-5" style={{ borderTop: "1px solid var(--grid)" }}>
+                        {group.versions.map((version, index) => (
+                          <div key={version.id} className="flex items-stretch gap-3">
+                            {/* Visual timeline connector dot + line between versions */}
+                            <div className="flex flex-col items-center pt-4" style={{ width: "20px" }}>
+                              <div
+                                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                style={{ backgroundColor: index === 0 ? "var(--accent)" : "var(--grid)" }}
+                              />
+                              {index < group.versions.length - 1 && (
+                                <div className="flex-1 w-px mt-1" style={{ backgroundColor: "var(--grid)" }} />
+                              )}
+                            </div>
+                            {/* The version card for this version */}
+                            <div className="flex-1 pt-2">
+                              <VersionCard
+                                version={version}
+                                onDelete={handleDelete}
+                                isDeleting={deleting === version.id}
+                                onRestore={handleRestoreClick}
+                                isRestoring={restoring === version.id}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Restore confirmation modal — shown when user clicks Restore on a version */}
+      <RestoreConfirmModal
+        isOpen={confirmRestore !== null}
+        onClose={() => setConfirmRestore(null)}
+        onConfirm={handleRestoreConfirm}
+        versionName={confirmRestore?.name ?? ""}
+      />
+    </div>
+  )
+}
